@@ -1,0 +1,38 @@
+flowchart LR
+    App[Application / Demo] --> Client[AzureAIFoundryAgentsClient]
+
+    Client -->|auth + endpoint| Azure[Azure AI Foundry Project]
+    Client -->|creates versioned agents| Agents[Agent Definitions]
+    Client -->|uses OpenAI Responses API| OpenAI[Conversation + Responses]
+
+    subgraph Tools[Tool Layer]
+        FAQ[lookup_faq]
+        Order[check_order_status]
+        Promo[get_current_promotions]
+        MCP[Microsoft Learn MCP]
+    end
+
+    Agents --> Support[SupportAgent]
+    Agents --> Sales[SalesAgent]
+    Agents --> Docs[MicrosoftLearnAgent]
+    Agents --> Coord[FoundryCoordinator]
+
+    Support --> FAQ
+    Support --> Order
+    Sales --> Promo
+    Docs --> MCP
+
+    FAQ --> FAQData[(FAQ Data)]
+    Order --> OrderData[(Order Data)]
+    Promo --> PromoData[(Promotions Data)]
+    MCP --> Learn[(Microsoft Learn Docs)]
+
+    classDef client fill:#e8f1ff,stroke:#3b82f6,stroke-width:1px;
+    classDef agent fill:#eafaf1,stroke:#22a06b,stroke-width:1px;
+    classDef tool fill:#fff4d6,stroke:#f59e0b,stroke-width:1px;
+    classDef data fill:#f3e8ff,stroke:#8b5cf6,stroke-width:1px;
+
+    class App,Client client;
+    class Agents,Support,Sales,Docs,Coord agent;
+    class FAQ,Order,Promo,MCP tool;
+    class FAQData,OrderData,PromoData,Learn data;

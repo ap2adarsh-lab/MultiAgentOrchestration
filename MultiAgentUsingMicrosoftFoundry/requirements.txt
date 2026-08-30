@@ -1,0 +1,5 @@
+azure-ai-projects
+azure-core
+azure-identity
+python-dotenv
+asyncio

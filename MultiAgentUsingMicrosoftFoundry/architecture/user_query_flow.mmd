@@ -1,0 +1,34 @@
+flowchart TD
+    User[User Query] --> Coordinator[FoundryCoordinator]
+    Coordinator -->|decide intent| Router{Which specialist?}
+
+    Router -->|Support| Support[SupportAgent]
+    Router -->|Sales| Sales[SalesAgent]
+    Router -->|Docs| Docs[MicrosoftLearnAgent]
+    Router -->|Other| General[General Assistant]
+
+    Support --> FAQ[lookup_faq]
+    Support --> Order[check_order_status]
+    Sales --> Promo[get_current_promotions]
+    Docs --> MCP[Microsoft Learn MCP]
+
+    FAQ --> SupportResp[Support Answer]
+    Order --> SupportResp
+    Promo --> SalesResp[Sales Answer]
+    MCP --> DocsResp[Docs Answer]
+    General --> GeneralResp[General Answer]
+
+    SupportResp --> Final[Final Response]
+    SalesResp --> Final
+    DocsResp --> Final
+    GeneralResp --> Final
+
+    classDef route fill:#dbeafe,stroke:#2563eb,stroke-width:1px;
+    classDef agent fill:#dcfce7,stroke:#16a34a,stroke-width:1px;
+    classDef tool fill:#fef3c7,stroke:#d97706,stroke-width:1px;
+    classDef response fill:#f3e8ff,stroke:#7c3aed,stroke-width:1px;
+
+    class Coordinator,Support,Sales,Docs,General agent;
+    class Router route;
+    class FAQ,Order,Promo,MCP tool;
+    class SupportResp,SalesResp,DocsResp,GeneralResp,Final response;
