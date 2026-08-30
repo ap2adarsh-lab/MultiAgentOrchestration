@@ -1,10 +1,10 @@
 import asyncio
 
 from app.agents import (
-    FoundryCoordinator,
     FoundrySalesAgent,
     FoundrySupportAgent,
     MicrosoftLearnAgent,
+    ProductionFoundryCoordinator,
     ShopifyStoreAgent,
 )
 from app.foundry_client import AzureAIFoundryAgentsClient
@@ -23,7 +23,7 @@ async def main():
         sales_agent = FoundrySalesAgent("SalesAgent", foundry_client)
         docs_agent = MicrosoftLearnAgent("MicrosoftDocsAgent", foundry_client)
         shopify_agent = ShopifyStoreAgent("ShopifyStoreAgent", foundry_client)
-        coordinator = FoundryCoordinator(
+        coordinator = ProductionFoundryCoordinator(
             [support_agent, sales_agent, docs_agent, shopify_agent], foundry_client
         )
 
@@ -34,15 +34,15 @@ async def main():
         await coordinator.initialize()
 
         queries = [
-                    # "What's your return policy?",                   # Should route to Support
-                    # "What is the status of order 12345?",           # Should route to Support
-                    # "How long is the warranty on your products?",   # Should route to Support
-                    # "What are your current promotions?",            # Should route to Sales
-                    # "Do you have any discounts on electronics?",    # Should route to Sales
+                    "What's your return policy?",                   # Should route to Support
+                    "What is the status of order 12345?",           # Should route to Support
+                    "How long is the warranty on your products?",   # Should route to Support
+                    "What are your current promotions?",            # Should route to Sales
+                    "Do you have any discounts on electronics?",    # Should route to Sales
                     # "Where can I find the Microsoft Learn documentation for Azure Architecture?",  # Microsoft Docs (disabled; MS Learn MCP kept as backup)
                     "Do you have any wool running shoes, and what colors are in stock?",  # Should route to Shopify (Storefront MCP)
-                    # "What payment methods do you accept?",          # Should route to General
-                    # "What are your store hours and locations?"      # Should route to General
+                    "What payment methods do you accept?",          # Should route to General
+                    "What are your store hours and locations?"      # Should route to General
         ]
         
         input("Press Enter to start processing customer queries...")
