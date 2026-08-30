@@ -4,6 +4,7 @@ from ..foundry_client import AzureAIFoundryAgentsClient
 from .base import BaseFoundryAgent
 from .microsoft_docs import MicrosoftLearnAgent
 from .sales import FoundrySalesAgent
+from .shopify import ShopifyStoreAgent
 from .support import FoundrySupportAgent
 
 
@@ -24,6 +25,8 @@ class FoundryCoordinator:
                 self.agents["sales"] = agent
             elif isinstance(agent, MicrosoftLearnAgent):
                 self.agents["microsoft_docs"] = agent
+            elif isinstance(agent, ShopifyStoreAgent):
+                self.agents["shopify"] = agent
 
         self.agent_id = None
         self.agent_name = None
@@ -37,9 +40,10 @@ Available specialists:
 - "support" - Handles FAQ questions (warranty, returns, shipping) and order status inquiries
 - "sales" - Handles questions about promotions, discounts, deals, and special offers
 - "microsoft_docs" - Handles questions about Microsoft Learn documentation
+- "shopify" - Handles online store product/catalog questions: finding products, price and stock availability, and store return/shipping/warranty policies
 - "general" - For any other questions that don't fit the above categories
 
-IMPORTANT: You must respond with EXACTLY ONE WORD - either "support", "sales", "microsoft_docs", or "general".
+IMPORTANT: You must respond with EXACTLY ONE WORD - either "support", "sales", "microsoft_docs", "shopify", or "general".
 Do not include any other text, explanation, or punctuation. Just the single word."""
 
     async def initialize(self):
@@ -60,7 +64,7 @@ Do not include any other text, explanation, or punctuation. Just the single word
 
 Customer Query: "{question}"
 
-    Respond with ONLY one word: "support", "sales", "microsoft_docs", or "general"""
+    Respond with ONLY one word: "support", "sales", "microsoft_docs", "shopify", or "general"""
 
         try:
             decision = await self.foundry_client.run_agent(
@@ -74,6 +78,8 @@ Customer Query: "{question}"
                 return "support"
             if "sales" in decision:
                 return "sales"
+            if "shopify" in decision or "catalog" in decision or "product" in decision:
+                return "shopify"
             if "microsoft_docs" in decision or "docs" in decision or "documentation" in decision:
                 return "microsoft_docs"
 
@@ -112,6 +118,7 @@ Customer Query: "{question}"
             "support": ("Support Agent", "support"),
             "sales": ("Sales Agent", "sales"),
             "microsoft_docs": ("Microsoft Docs Agent", "microsoft_docs"),
+            "shopify": ("Shopify Store Agent", "shopify"),
         }
         if routing_decision in route_names:
             display_name, agent_key = route_names[routing_decision]

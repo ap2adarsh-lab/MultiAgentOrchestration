@@ -10,6 +10,7 @@ load_dotenv()
 class Settings:
     project_endpoint: str
     model_deployment: str = "gpt-4.1-mini"
+    shopify_store_domain: str = "your-store.myshopify.com"
 
 
 def load_settings() -> Settings:
@@ -23,4 +24,7 @@ def load_settings() -> Settings:
     return Settings(
         project_endpoint=project_endpoint,
         model_deployment=os.getenv("AZURE_AI_MODEL_DEPLOYMENT", "gpt-4.1-mini"),
+        shopify_store_domain=os.getenv(
+            "SHOPIFY_STORE_DOMAIN", "your-store.myshopify.com"
+        ),
     )

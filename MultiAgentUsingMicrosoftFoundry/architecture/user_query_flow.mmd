@@ -1,26 +1,39 @@
 flowchart TD
-    User[User Query] --> Coordinator[FoundryCoordinator]
-    Coordinator -->|decide intent| Router{Which specialist?}
+    User[User Query] --> Coordinator[CoordinatorAgent.route_query]
+    Coordinator -->|LLM returns one route word| Router{Which specialist?}
 
-    Router -->|Support| Support[SupportAgent]
-    Router -->|Sales| Sales[SalesAgent]
-    Router -->|Docs| Docs[MicrosoftLearnAgent]
-    Router -->|Other| General[General Assistant]
+    Router -->|support| Support[SupportAgent]
+    Router -->|sales| Sales[SalesAgent]
+    Router -->|microsoft_docs| Docs[MicrosoftDocsAgent - backup]
+    Router -->|shopify| Shop[ShopifyStoreAgent]
+    Router -->|general / unclear| General[General Assistant<br/>direct model call]
 
     Support --> FAQ[lookup_faq]
     Support --> Order[check_order_status]
     Sales --> Promo[get_current_promotions]
     Docs --> MCP[Microsoft Learn MCP]
+    Shop --> ShopSearch[search_catalog]
+    Shop --> ShopDetails[get_product_details]
+    Shop --> ShopPolicy[search_shop_policies_and_faqs]
 
     FAQ --> SupportResp[Support Answer]
     Order --> SupportResp
     Promo --> SalesResp[Sales Answer]
     MCP --> DocsResp[Docs Answer]
+    ShopSearch --> ShopResp[Shopify Answer]
+    ShopDetails --> ShopResp
+    ShopPolicy --> ShopResp
     General --> GeneralResp[General Answer]
 
-    SupportResp --> Final[Final Response]
+    SupportResp -->|empty / error| General
+    SalesResp -->|empty / error| General
+    DocsResp -->|empty / error| General
+    ShopResp -->|empty / error| General
+
+    SupportResp --> Final[Final Response<br/>prefixed 'Routed via Coordinator -> ...']
     SalesResp --> Final
     DocsResp --> Final
+    ShopResp --> Final
     GeneralResp --> Final
 
     classDef route fill:#dbeafe,stroke:#2563eb,stroke-width:1px;
@@ -28,7 +41,7 @@ flowchart TD
     classDef tool fill:#fef3c7,stroke:#d97706,stroke-width:1px;
     classDef response fill:#f3e8ff,stroke:#7c3aed,stroke-width:1px;
 
-    class Coordinator,Support,Sales,Docs,General agent;
+    class Coordinator,Support,Sales,Docs,Shop,General agent;
     class Router route;
-    class FAQ,Order,Promo,MCP tool;
-    class SupportResp,SalesResp,DocsResp,GeneralResp,Final response;
+    class FAQ,Order,Promo,MCP,ShopSearch,ShopDetails,ShopPolicy tool;
+    class SupportResp,SalesResp,DocsResp,ShopResp,GeneralResp,Final response;

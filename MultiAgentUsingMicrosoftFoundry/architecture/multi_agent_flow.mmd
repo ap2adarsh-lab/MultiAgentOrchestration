@@ -1,38 +1,50 @@
 flowchart LR
-    App[Application / Demo] --> Client[AzureAIFoundryAgentsClient]
+    App[demo.py / Demo Runner] --> Client[AzureAIFoundryAgentsClient]
 
-    Client -->|auth + endpoint| Azure[Azure AI Foundry Project]
-    Client -->|creates versioned agents| Agents[Agent Definitions]
-    Client -->|uses OpenAI Responses API| OpenAI[Conversation + Responses]
+    Client -->|DefaultAzureCredential + project endpoint| Azure[Azure AI Foundry Project]
+    Client -->|create_version + PromptAgentDefinition| Agents[Agent Definitions]
+    Client -->|Conversations + Responses API| OpenAI[OpenAI-compatible Responses]
+    Client -->|_execute_function_call| LocalFns[Local Function Handlers]
+
+    Agents --> Coord[CoordinatorAgent]
+    Agents --> Support[SupportAgent]
+    Agents --> Sales[SalesAgent]
+    Agents --> Docs[MicrosoftDocsAgent - backup]
+    Agents --> Shop[ShopifyStoreAgent]
+
+    Coord -->|routes: support / sales / microsoft_docs / shopify / general| Support
+    Coord --> Sales
+    Coord --> Docs
+    Coord --> Shop
+    Coord --> General[General Assistant - direct model call]
 
     subgraph Tools[Tool Layer]
         FAQ[lookup_faq]
         Order[check_order_status]
         Promo[get_current_promotions]
         MCP[Microsoft Learn MCP]
+        ShopMCP[Shopify Storefront MCP<br/>search_catalog / get_product_details /<br/>search_shop_policies_and_faqs]
     end
-
-    Agents --> Support[SupportAgent]
-    Agents --> Sales[SalesAgent]
-    Agents --> Docs[MicrosoftLearnAgent]
-    Agents --> Coord[FoundryCoordinator]
 
     Support --> FAQ
     Support --> Order
     Sales --> Promo
     Docs --> MCP
+    Shop --> ShopMCP
 
-    FAQ --> FAQData[(FAQ Data)]
-    Order --> OrderData[(Order Data)]
-    Promo --> PromoData[(Promotions Data)]
-    MCP --> Learn[(Microsoft Learn Docs)]
+    FAQ --> LocalFns
+    Order --> LocalFns
+    Promo --> LocalFns
+    LocalFns --> DemoData[(In-memory demo data<br/>FAQ / Orders / Promotions)]
+    MCP --> Learn[(learn.microsoft.com/api/mcp)]
+    ShopMCP --> ShopData[(Shopify store: live catalog + policies<br/>SHOPIFY_STORE_DOMAIN/api/mcp)]
 
     classDef client fill:#e8f1ff,stroke:#3b82f6,stroke-width:1px;
     classDef agent fill:#eafaf1,stroke:#22a06b,stroke-width:1px;
     classDef tool fill:#fff4d6,stroke:#f59e0b,stroke-width:1px;
     classDef data fill:#f3e8ff,stroke:#8b5cf6,stroke-width:1px;
 
-    class App,Client client;
-    class Agents,Support,Sales,Docs,Coord agent;
-    class FAQ,Order,Promo,MCP tool;
-    class FAQData,OrderData,PromoData,Learn data;
+    class App,Client,OpenAI,LocalFns client;
+    class Agents,Coord,Support,Sales,Docs,Shop,General agent;
+    class FAQ,Order,Promo,MCP,ShopMCP tool;
+    class DemoData,Learn,ShopData data;
